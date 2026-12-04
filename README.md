@@ -1,132 +1,66 @@
 # YASHODA
 
-A bilingual cyber-safety experience with a welcoming landing page and a voice-
-and text-enabled assistant. Answers are selected from a fixed, reviewed
-knowledge base; the language model is only used to classify topics and language.
+YASHODA is a small cyber-safety assistant for everyday questions like "Should I share my OTP?" You can ask by voice or by typing, in English, Hindi, or Hinglish. It replies in the same language, as text and out loud. If it isn't sure about a question, it replies "Please call 1930."
 
-The landing page is at `/`. Choose **Try YASHODA Bot** to open the assistant at
-`/assistant`.
+## What it does
 
-## Architecture
+- Answers five common cyber-safety questions in English and Hindi: OTP sharing, suspicious links, fake bank calls, UPI and QR scams, and strong passwords
+- Accepts voice or text input and speaks the answer back
+- Replies "Please call 1930." to anything outside those topics
+- Includes a small game, "Spot the scam," where you judge five scenarios and fill a shield as you get them right
+
+## How it works
+
+Safety advice has to be correct, so an AI model never writes the assistant's answers. The model only picks the topic and the language of the question. The answer itself comes from a fixed, reviewed set of answers.
+
+1. The question is sent to a Groq model, which returns the topic and language.
+2. The answer for that topic is read from the fixed set in `lib/kb.ts`.
+3. If the model is unsure, fails, or no API key is set, a keyword matcher takes over.
+4. If nothing matches, the app replies "Please call 1930."
+
+Because of this, the assistant can't invent advice, and it still works without an API key.
 
 ```mermaid
-flowchart TD
-  Person[User: voice or text] --> Browser[Next.js client]
-  Browser -->|SpeechRecognition / typed question| AskAPI[POST /api/ask]
-  AskAPI --> Validator[Zod validation and rate limit]
-  Validator --> Router[Groq topic and language classifier]
-  Router -->|valid supported topic| KB[Static bilingual knowledge base]
-  Router -->|none, low confidence, or unavailable| Keywords[Offline keyword matcher]
-  Keywords -->|match| KB
-  Keywords -->|no match| Fallback[Fixed 1930 fallback]
-  KB --> Answer[Fixed English or Hindi answer]
-  Fallback --> Answer
-  Answer --> Browser
-  Browser -->|speechSynthesis| Person
-  Browser -. optional recorded audio .-> Transcribe[POST /api/transcribe]
-  Transcribe -. USE_GROQ_WHISPER=true .-> Whisper[Groq Whisper]
+flowchart LR
+  A[Voice or text] --> B[Groq picks topic + language]
+  B -->|confident| C[Fixed reviewed answer]
+  B -->|unsure or fails| D[Keyword matcher]
+  D -->|match| C
+  D -->|no match| E[Please call 1930]
+  C --> F[Shown and spoken]
+  E --> F
 ```
 
-## Why constrained routing
+## Spot the scam (mini-game)
 
-Groq receives the question only to return a validated `{ topicId, language,
-confidence }` classification. The server never uses model-generated prose.
-Every supported response is read verbatim from `lib/kb.ts`; uncertain, unknown,
-or unavailable classification uses the offline keyword matcher and then the
-fixed “Please call 1930.” fallback. This sharply limits hallucination risk and
-keeps the core answers available without an API key.
+Each round has five short scenarios, one for each assistant topic. After you answer, the explanation comes from the same fixed answers the assistant uses. Correct answers fill a shield and build a streak, and only your best score is saved, in your own browser. With a Groq key configured, Groq writes a fresh set of scenarios each round. Without one, the game uses a built-in set.
 
-## Stack
+## Tech stack
 
-- Next.js 15 App Router, React 19, TypeScript strict mode, Poppins typography
-- Tailwind CSS with small local shadcn-style Button and Input primitives
-- Zod request and model-output validation
-- Groq's OpenAI-compatible chat completions API (server-side only)
-- Browser Web Speech API for speech recognition and speech synthesis
-- Lenis for smooth site-wide scrolling and reduced-motion-aware route transitions
-- Vitest for unit and route tests
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript (strict)
+- **Styling:** Tailwind CSS, Poppins
+- **AI:** Groq (OpenAI-compatible API, server-side only) for topic and language classification, and optionally Whisper for transcribing recorded audio
+- **Voice:** Browser Web Speech API for speech recognition and speech synthesis, with a recorded-audio fallback for browsers without it
+- **Validation:** Zod
+- **Testing:** Vitest
+- **Other:** Lenis for smooth scrolling
 
-## Setup
+The project was built with the help of AI coding tools.
 
-Requirements: Node.js 20+ and npm.
+## Run locally
+
+Requires Node.js 20 or newer.
 
 ```powershell
 npm install
-@'
-GROQ_API_KEY=
-GROQ_MODEL=llama-3.1-8b-instant
-USE_GROQ_WHISPER=true
-'@ | Set-Content -Encoding ascii .env.local
+Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). No key is required; the
-offline keyword matcher and fixed fallback work on their own.
+Open http://localhost:3000. It works without a Groq key by using the keyword matcher. To use Groq, set `GROQ_API_KEY` and `GROQ_MODEL` in `.env.local`. Run the checks with `npm run test`, `npm run lint`, `npm run typecheck`, and `npm run build`.
 
-### Environment variables
+## Known limits
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `GROQ_API_KEY` | No | Server-only API key. Keep it out of client code and source control. |
-| `GROQ_MODEL` | No | Chat model supporting JSON mode. Defaults to `llama-3.1-8b-instant`. |
-| `USE_GROQ_WHISPER` | No | Set to `true` to enable the optional transcription endpoint. |
-
-Model names and availability change. Check
-[console.groq.com/docs/models](https://console.groq.com/docs/models) before
-setting `GROQ_MODEL`. The router uses JSON mode, temperature 0, at most 100
-tokens, and a five-second timeout. Missing keys, invalid responses, and errors
-fall back to offline matching.
-
-### Optional Groq Whisper transcription
-
-The default microphone flow uses browser Web Speech recognition. If that
-service returns a network error (common in privacy-focused browser setups), the
-assistant offers recorded-audio transcription when both `GROQ_API_KEY` and
-`USE_GROQ_WHISPER=true` are configured. Recordings are capped at 30 seconds and
-10 MB; transcription uses `whisper-large-v3-turbo` through the server-only
-`POST /api/transcribe` endpoint.
-
-## Quality checks
-
-```powershell
-npm run test
-npm run lint
-npm run typecheck
-npm run build
-```
-
-The test command runs Vitest once (no watch mode).
-
-## Supported browsers and limitations
-
-- Text input works in current browsers.
-- Voice input uses Web Speech Recognition and works best in Chrome or Edge; it
-  may be unavailable or require an internet connection in other browsers.
-- Spoken Hindi depends on a Hindi voice being installed and exposed by the
-  operating system/browser. Text answers remain available if it is not.
-- The in-memory rate limit (20 requests per minute per IP) is per server
-  process. Use a shared persistent rate limiter if deploying multiple
-  serverless instances and needing a global quota.
-- The offline keyword matcher intentionally covers a limited set of phrasings;
-  unsupported questions receive the 1930 fallback.
-
-## Deploy to Vercel
-
-1. Push this project to a GitHub repository and import it in Vercel.
-2. Select the Next.js framework preset. Vercel detects the build command and
-   output automatically.
-3. Add `GROQ_API_KEY` and optionally `GROQ_MODEL` in Project Settings → Environment
-   Variables. Add `USE_GROQ_WHISPER=true` only if you intend to use its endpoint.
-4. Deploy. Verify the production URL with a supported question, an unknown
-   question, and text input on a browser without speech recognition.
-5. Never expose `GROQ_API_KEY` with a `NEXT_PUBLIC_` prefix.
-
-## One-minute demo
-
-1. Ask by voice in English: “Should I share my OTP?”
-2. Switch to Hindi and ask by voice: “मुझे संदिग्ध लिंक मिला है, क्या करूं?”
-3. Ask another supported question, such as “How do I make a strong password?”
-4. Ask an unrelated question such as “Who won the match?” and show the exact
-   “Please call 1930.” response and the clickable phone link.
-5. Show the project’s GitHub repository and explain that the LLM only classifies
-   while all advice comes from the fixed knowledge base.
+- Voice input works best in Chrome and Edge. Elsewhere, typing always works, and recorded-audio transcription is available when it's enabled.
+- Spoken Hindi needs a Hindi voice installed on the device. Without one, the text answer still shows.
+- The keyword matcher covers a limited set of phrasings, so unusual questions get the 1930 reply.
