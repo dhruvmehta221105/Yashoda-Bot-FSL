@@ -50,7 +50,7 @@ const PAGE_COPY = {
     call1930: "Call 1930",
     assistantLabel: "YASHODA assistant",
     workspaceTitle: "Cyber-safety assistant",
-    ready: "Ready",
+    workspaceKicker: "CYBER SAFETY GUIDE",
     welcomeTitle: "What would you like to know?",
     welcomeBody: "Ask a question to get started. Your answer will appear here.",
     voiceLabel: "Ask by voice",
@@ -80,7 +80,7 @@ const PAGE_COPY = {
     call1930: "1930 पर कॉल करें",
     assistantLabel: "याशोदा सहायक",
     workspaceTitle: "साइबर-सुरक्षा सहायक",
-    ready: "तैयार",
+    workspaceKicker: "साइबर-सुरक्षा मार्गदर्शिका",
     welcomeTitle: "आप क्या जानना चाहेंगे?",
     welcomeBody: "शुरू करने के लिए अपना सवाल पूछें। जवाब यहाँ दिखाई देगा।",
     voiceLabel: "बोलकर पूछें",
@@ -233,19 +233,14 @@ export default function AssistantPage() {
         <section className="assistant-workspace" aria-label={copy.assistantLabel}>
           <header className="workspace-header">
             <div>
-              <span className="workspace-kicker">YASHODA AI</span>
+              <span className="workspace-kicker">{copy.workspaceKicker}</span>
               <span className="workspace-title">{copy.workspaceTitle}</span>
             </div>
-            <span className="workspace-online">
-              <i aria-hidden="true" />
-              {copy.ready}
-            </span>
           </header>
 
           <div className="workspace-content">
             {conversations.length === 0 ? (
               <div className="workspace-empty">
-                <span className="workspace-welcome-mark" aria-hidden="true">Y</span>
                 <h2>{copy.welcomeTitle}</h2>
                 <p>{copy.welcomeBody}</p>
               </div>

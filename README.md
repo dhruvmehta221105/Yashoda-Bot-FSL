@@ -38,7 +38,7 @@ keeps the core answers available without an API key.
 
 ## Stack
 
-- Next.js 15 App Router, React 19, TypeScript strict mode
+- Next.js 15 App Router, React 19, TypeScript strict mode, Poppins typography
 - Tailwind CSS with small local shadcn-style Button and Input primitives
 - Zod request and model-output validation
 - Groq's OpenAI-compatible chat completions API (server-side only)

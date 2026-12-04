@@ -1,22 +1,31 @@
-import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, BookOpenCheck, Languages, Mic2 } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { KNOWLEDGE_BASE } from "@/lib/kb";
+import RotatingText from "@/components/RotatingText";
 
-const highlights = [
+const eyebrowPhrases = [
+  "WITHOUT THE GUESSWORK",
+  "IN YOUR LANGUAGE",
+  "WITH A TRUSTED VOICE",
+  "FOR EVERYDAY RISKS",
+];
+const otpGuidance = KNOWLEDGE_BASE.find((entry) => entry.id === "otp");
+const productBenefits = [
   {
-    icon: BookOpenCheck,
-    title: "Advice you can trust",
-    description: "Clear answers selected from a carefully defined cyber-safety guide.",
+    title: "Fixed, reviewed guidance",
+    description:
+      "Answers are selected from a focused cyber-safety knowledge base, not generated on the fly.",
   },
   {
-    icon: Languages,
-    title: "Made for your language",
-    description: "Ask in English, Hindi, or everyday Hinglish.",
+    title: "English and Hindi",
+    description:
+      "Ask in the language that feels natural. Read the answer and hear it spoken aloud.",
   },
   {
-    icon: Mic2,
-    title: "Speak or type",
-    description: "Choose the way that feels easiest. Your question stays in control.",
+    title: "Built for everyday decisions",
+    description:
+      "Get practical help with OTPs, suspicious links, bank calls, UPI requests, and passwords.",
   },
 ];
 
@@ -35,11 +44,14 @@ export default function HomePage() {
           />
         </Link>
         <nav className="home-nav" aria-label="Main navigation">
-          <a className="home-nav-link" href="#about">
-            About
+          <a className="home-nav-link" href="#approach">
+            How it works
+          </a>
+          <a className="home-nav-link" href="#topics">
+            Topics
           </a>
           <Link className="home-nav-cta" href="/assistant">
-            Try YASHODA Bot <ArrowRight aria-hidden="true" size={16} />
+            Ask YASHODA <ArrowRight aria-hidden="true" size={16} />
           </Link>
         </nav>
       </header>
@@ -47,74 +59,65 @@ export default function HomePage() {
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-copy">
           <p className="home-eyebrow">
-            <span aria-hidden="true" />
-            DIGITAL SAFETY, MADE SIMPLE
+            <span className="home-eyebrow-static">DIGITAL SAFETY,</span>
+            <RotatingText
+              rotationInterval={3000}
+              staggerDuration={12}
+              texts={eyebrowPhrases}
+            />
           </p>
           <h1 id="home-title">
-            Feel safer online.
+            A safer next step
             <br />
-            <span>Start with a question.</span>
+            <span className="home-hero-accent">starts with a question.</span>
           </h1>
           <p className="home-intro">
-            A friendly cyber-safety assistant for everyday questions. Get clear,
-            practical guidance in English or Hindi, by voice or text.
+            Clear, practical cyber-safety guidance for the messages, calls, and
+            payment requests that make you pause. Speak or type in English or Hindi.
           </p>
           <div className="home-actions">
             <Link className="home-primary-button" href="/assistant">
-              Try YASHODA Bot <ArrowRight aria-hidden="true" size={18} />
+              Ask YASHODA <ArrowRight aria-hidden="true" size={18} />
             </Link>
-            <a className="home-secondary-link" href="#about">
-              Get to know YASHODA
+            <a className="home-secondary-link" href="#approach">
+              See how it works
             </a>
           </div>
-          <p className="home-language-note">
-            English <span aria-hidden="true">·</span> हिंदी{" "}
-            <span aria-hidden="true">·</span> Voice and text
-          </p>
+          <div className="home-capabilities" aria-label="Available in Hindi and English">
+            <span>English</span>
+            <span>हिंदी</span>
+            <span>Voice and text</span>
+          </div>
         </div>
 
-        <div className="home-visual" aria-hidden="true">
-          <div className="home-visual-topline">
-            <span className="home-visual-dot" />
-            HERE WHEN YOU NEED A HAND
+        <aside className="home-answer-preview" aria-label="Example YASHODA answer">
+          <div className="preview-heading">
+            <span>EXAMPLE</span>
+            <span>OTP SAFETY</span>
           </div>
-          <div className="home-visual-card">
-            <div className="home-chat-mark">Y</div>
-            <p className="home-chat-label">YASHODA ASSISTANT</p>
-            <p className="home-chat-question">Not sure about that message?</p>
-            <p className="home-chat-answer">
-              Ask first. Get a clear, safe answer in the language you prefer.
-            </p>
-            <div className="home-chat-footer">
-              <span>English</span>
-              <span>हिंदी</span>
-              <span>Voice</span>
-            </div>
-          </div>
-          <div className="home-visual-accent" />
-          <span className="home-visual-spark home-spark-one" />
-          <span className="home-visual-spark home-spark-two" />
-        </div>
+          <p className="preview-question-label">A question you can ask</p>
+          <h2>“Should I share my OTP?”</h2>
+          <div className="preview-rule" />
+          <p className="preview-answer-label">YASHODA&apos;S GUIDANCE</p>
+          <p className="preview-answer">{otpGuidance?.en.answer}</p>
+          <p className="preview-source">
+            Fixed guidance from the cyber-safety knowledge base
+          </p>
+        </aside>
       </section>
 
-      <section className="home-highlights" id="about" aria-labelledby="highlights-title">
+      <section className="home-benefits" id="approach" aria-labelledby="benefits-title">
         <div className="home-section-heading">
-          <p className="home-eyebrow">
-            <span aria-hidden="true" />
-            SUPPORT THAT STARTS WITH LISTENING
+          <p className="home-eyebrow">A MORE TRUSTWORTHY WAY TO ASK</p>
+          <h2 id="benefits-title">Designed for clarity, not complexity.</h2>
+          <p>
+            Focused guidance that helps you understand a risk before you act.
           </p>
-          <h2 id="highlights-title">A little more confidence, online.</h2>
-          <p>Simple guidance for the digital moments that make you pause.</p>
         </div>
-        <div className="home-highlight-grid">
-          {highlights.map(({ icon: Icon, title, description }, index) => (
-            <article
-              className={`home-highlight-card${index === 1 ? " home-highlight-featured" : ""}`}
-              key={title}
-            >
-              <span className="home-card-icon">
-                <Icon aria-hidden="true" size={21} strokeWidth={1.8} />
-              </span>
+        <div className="home-benefit-grid">
+          {productBenefits.map(({ title, description }, index) => (
+            <article className="home-benefit-card" key={title}>
+              <span className="home-benefit-number">0{index + 1}</span>
               <h3>{title}</h3>
               <p>{description}</p>
             </article>
@@ -122,10 +125,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-callout" aria-label="Start using YASHODA">
+      <section className="home-topics" id="topics" aria-labelledby="topics-title">
         <div>
-          <p className="home-eyebrow">A QUESTION IS A GOOD PLACE TO START</p>
-          <h2>Let&apos;s make your next click a confident one.</h2>
+          <p className="home-eyebrow">PRACTICAL HELP FOR COMMON RISKS</p>
+          <h2 id="topics-title">Start with the question on your mind.</h2>
+        </div>
+        <ul className="home-topic-list">
+          {KNOWLEDGE_BASE.map((entry) => (
+            <li key={entry.id}>{entry.en.question}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="home-callout" aria-label="Open the YASHODA assistant">
+        <div>
+          <p className="home-eyebrow">WHEN SOMETHING DOESN&apos;T FEEL RIGHT</p>
+          <h2>Pause. Ask. Then decide.</h2>
+          <p>Get a clear answer before you share, click, scan, or pay.</p>
         </div>
         <Link className="home-primary-button" href="/assistant">
           Open the assistant <ArrowRight aria-hidden="true" size={18} />
