@@ -19,6 +19,8 @@ const RECORDING_MIME_TYPES = [
   "audio/webm;codecs=opus",
   "audio/webm",
   "audio/mp4",
+  "audio/ogg;codecs=opus",
+  "audio/ogg",
 ];
 
 function localized(language: AppLanguage, english: string, hindi: string): string {
@@ -90,9 +92,10 @@ export function useAudioTranscription(
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
-      const mimeType = RECORDING_MIME_TYPES.find((type) =>
-        MediaRecorder.isTypeSupported(type),
-      );
+      const mimeType =
+        typeof MediaRecorder.isTypeSupported === "function"
+          ? RECORDING_MIME_TYPES.find((type) => MediaRecorder.isTypeSupported(type))
+          : undefined;
       const recorder = mimeType
         ? new MediaRecorder(stream, { mimeType })
         : new MediaRecorder(stream);
@@ -146,7 +149,13 @@ export function useAudioTranscription(
           return;
         }
 
-        const extension = actualMimeType.includes("mp4") ? "mp4" : "webm";
+        const extension = actualMimeType.includes("ogg")
+          ? "ogg"
+          : actualMimeType.includes("mp4")
+            ? "m4a"
+            : actualMimeType.includes("wav")
+              ? "wav"
+              : "webm";
         const formData = new FormData();
         formData.set("audio", new File([audio], `question.${extension}`, { type: actualMimeType }));
         formData.set("language", language);

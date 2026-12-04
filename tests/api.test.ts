@@ -46,6 +46,22 @@ describe("POST /api/ask", () => {
     expect(body.matchedBy).toBe("keyword");
   });
 
+  it("recognizes a UPI QR request to receive money", async () => {
+    const response = await POST(
+      request({
+        text: "Someone asked me to scan a QR code or approve a UPI request to receive money. Is it safe?",
+      }),
+    );
+    const body = await response.json();
+    expect(body).toMatchObject({
+      topicId: "upi-qr",
+      answer:
+        "No, it is a scam. You never need to enter your UPI PIN or scan a QR code to receive money. If you already lost money, call 1930 immediately.",
+      matchedBy: "keyword",
+      language: "en",
+    });
+  });
+
   it("uses the offline fallback for prompt injection", async () => {
     mockedClassifier.mockResolvedValue({
       topicId: "none",

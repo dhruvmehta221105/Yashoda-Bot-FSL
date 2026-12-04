@@ -18,6 +18,10 @@ describe("offline keyword matching", () => {
     ["bank se call aaya KYC maang rahe", "fake-call"],
     ["बैंक से कॉल आया कार्ड की जानकारी मांगी", "fake-call"],
     ["Should I scan a QR code to receive money?", "upi-qr"],
+    [
+      "Someone asked me to scan a QR code or approve a UPI request to receive money. Is it safe?",
+      "upi-qr",
+    ],
     ["Someone sent a UPI request to approve", "upi-qr"],
     ["paise receive karne ke liye qr scan karu", "upi-qr"],
     ["पैसे पाने के लिए QR स्कैन करना है", "upi-qr"],

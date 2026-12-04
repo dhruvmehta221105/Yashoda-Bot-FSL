@@ -63,8 +63,8 @@ const ERROR_MESSAGES: Record<string, Record<AppLanguage, string>> = {
     hi: "आपकी आवाज़ सुनाई नहीं दी। फिर कोशिश करें या सवाल लिखें।",
   },
   network: {
-    en: "Brave could not connect to its speech recognition service. Try recorded audio or type instead.",
-    hi: "ब्रेव की आवाज़ पहचान सेवा से संपर्क नहीं हो पाया। रिकॉर्ड की गई आवाज़ से पूछें या सवाल लिखें।",
+    en: "The browser could not connect to its speech recognition service. Try recorded audio or type instead.",
+    hi: "ब्राउज़र की आवाज़ पहचान सेवा से संपर्क नहीं हो पाया। रिकॉर्ड की गई आवाज़ से पूछें या सवाल लिखें।",
   },
 };
 
@@ -152,7 +152,9 @@ export function useVoiceInput(
       }
     };
     recognition.onerror = (event) => {
-      setCanUseAudioFallback(event.error === "network");
+      setCanUseAudioFallback(
+        event.error === "network" || event.error === "service-not-allowed",
+      );
       setError(
         ERROR_MESSAGES[event.error]?.[language] ??
           (language === "hi"
