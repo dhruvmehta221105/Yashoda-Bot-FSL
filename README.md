@@ -1,4 +1,4 @@
-# YASHODA
+# YASHODA Bot
 
 YASHODA is a small cyber-safety assistant for everyday questions like "Should I share my OTP?" You can ask by voice or by typing, in English, Hindi, or Hinglish. It replies in the same language, as text and out loud. If it isn't sure about a question, it replies "Please call 1930."
 
