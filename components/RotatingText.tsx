@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 interface RotatingTextProps {
-  texts: string[];
+  texts: readonly string[];
   rotationInterval?: number;
   staggerDuration?: number;
 }
