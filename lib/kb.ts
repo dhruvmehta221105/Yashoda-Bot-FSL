@@ -105,9 +105,12 @@ export const KNOWLEDGE_BASE: readonly KnowledgeEntry[] = [
         "नहीं, यह धोखा है। पैसे पाने के लिए UPI PIN डालने या QR स्कैन करने की ज़रूरत नहीं होती। अगर पैसे कट चुके हैं तो तुरंत 1930 पर कॉल करें।",
     },
     keywords: [
+      "scan a qr code",
       "scan qr",
       "scan a qr code to receive money",
       "upi request to approve",
+      "approve a upi request",
+      "upi request to receive money",
       "qr scan",
       "upi pin to receive",
       "क्यूआर स्कैन",

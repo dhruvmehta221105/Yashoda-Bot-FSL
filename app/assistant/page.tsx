@@ -41,6 +41,8 @@ const STATUS_COPY = {
 
 const PAGE_COPY = {
   en: {
+    homeLabel: "YASHODA home",
+    logoAlt: "YASHODA AI — Women's path to AI empowerment",
     sidebarEyebrow: "YOUR CYBER-SAFETY COMPANION",
     sidebarTitle: "Ask with confidence.",
     sidebarIntro:
@@ -49,6 +51,7 @@ const PAGE_COPY = {
     emergency: "Lost money to cyber fraud?",
     call1930: "Call 1930",
     assistantLabel: "YASHODA assistant",
+    conversationLabel: "Conversation",
     workspaceTitle: "Cyber-safety assistant",
     workspaceKicker: "CYBER SAFETY GUIDE",
     welcomeTitle: "What would you like to know?",
@@ -71,6 +74,8 @@ const PAGE_COPY = {
     footerEnd: " or visit ",
   },
   hi: {
+    homeLabel: "याशोदा होम",
+    logoAlt: "याशोदा एआई — महिलाओं के एआई सशक्तिकरण की राह",
     sidebarEyebrow: "आपका साइबर-सुरक्षा साथी",
     sidebarTitle: "पूरे भरोसे से पूछें।",
     sidebarIntro:
@@ -79,6 +84,7 @@ const PAGE_COPY = {
     emergency: "साइबर धोखाधड़ी में पैसे गए?",
     call1930: "1930 पर कॉल करें",
     assistantLabel: "याशोदा सहायक",
+    conversationLabel: "बातचीत",
     workspaceTitle: "साइबर-सुरक्षा सहायक",
     workspaceKicker: "साइबर-सुरक्षा मार्गदर्शिका",
     welcomeTitle: "आप क्या जानना चाहेंगे?",
@@ -112,6 +118,13 @@ export default function AssistantPage() {
   const [voiceHint, setVoiceHint] = useState(false);
   const speaker = useSpeaker();
   const copy = PAGE_COPY[language];
+
+  useEffect(() => {
+    document.title =
+      language === "hi"
+        ? "YASHODA | साइबर-सुरक्षा सहायक"
+        : "YASHODA | Digital Safety Assistant";
+  }, [language]);
 
   const submitQuestion = useCallback(
     async (rawQuestion: string) => {
@@ -188,11 +201,11 @@ export default function AssistantPage() {
   };
 
   return (
-    <main className="assistant-page">
+    <main className="assistant-page" lang={language}>
       <header className="assistant-header">
-        <Link className="wordmark" href="/" aria-label="YASHODA home">
+        <Link className="wordmark" href="/" aria-label={copy.homeLabel}>
           <Image
-            alt="YASHODA AI — Women's path to AI empowerment"
+            alt={copy.logoAlt}
             className="assistant-logo"
             height={233}
             src="/yashoda-ai-logo.png"
@@ -247,7 +260,7 @@ export default function AssistantPage() {
             ) : (
               <section
                 className="conversation workspace-conversation"
-                aria-label="Conversation"
+                aria-label={copy.conversationLabel}
                 data-lenis-prevent
               >
             {conversations.map(({ id, question, response }) => (
@@ -336,13 +349,18 @@ export default function AssistantPage() {
               {copy.stop}
             </Button>
           )}
-          {voiceInput.canUseAudioFallback && audioTranscription.isSupported && (
+          {voiceInput.isSupported && audioTranscription.isSupported && (
             <Button
               className="audio-fallback-button"
               disabled={audioTranscription.isTranscribing || speaker.isSpeaking}
               onClick={() => {
-                setError(null);
-                void audioTranscription.start();
+                if (audioTranscription.isRecording) {
+                  audioTranscription.stop();
+                } else {
+                  voiceInput.cancel();
+                  setError(null);
+                  void audioTranscription.start();
+                }
               }}
               variant="outline"
             >
