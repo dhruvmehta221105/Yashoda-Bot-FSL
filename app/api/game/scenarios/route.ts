@@ -82,7 +82,7 @@ export async function GET(request: Request): Promise<NextResponse> {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.1-8b-instant",
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
         messages: [
           {
             role: "system",
